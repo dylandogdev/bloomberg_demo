@@ -10,8 +10,7 @@ export function findPlaylistById(playlists, playlistId) {
   return playlists.find((playlist) => playlist.id === playlistId);
 }
 
-// BUG: shallow copy — this creates a new array, but each element is
-// still a reference to the SAME track object as the original playlist.
+// BUG
 export function duplicatePlaylist(originalPlaylist, ownerName) {
   return {
     id: generateId("pl"),
