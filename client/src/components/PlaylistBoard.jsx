@@ -1,7 +1,7 @@
 import { DragDropContext } from "@hello-pangea/dnd";
 import PlaylistCard from "./PlaylistCard.jsx";
 
-export default function PlaylistBoard({ playlists, sharedTrackIds, onDuplicate, onDeleteTrack, onRenameTrack, onReorder }) {
+export default function PlaylistBoard({ playlists, onDuplicate, onDeleteTrack, onRenameTrack, onReorder }) {
   function handleDragEnd(result) {
     const { source, destination } = result;
 
@@ -36,7 +36,6 @@ export default function PlaylistBoard({ playlists, sharedTrackIds, onDuplicate, 
           <PlaylistCard
             key={playlist.id}
             playlist={playlist}
-            sharedTrackIds={sharedTrackIds}
             onDuplicate={onDuplicate}
             onDeleteTrack={onDeleteTrack}
             onRenameTrack={onRenameTrack}

@@ -2,7 +2,7 @@ import express from "express";
 import { readPlaylists } from "./db.js";
 import {
   createPlaylist,
-  duplicatePlaylist,
+  duplicatePlaylistById,
   generateDuplicates,
   setPlaylistTracks,
   deleteTrackFromPlaylist,
@@ -39,13 +39,11 @@ app.post("/api/playlists", (req, res) => {
   }
 });
 
-// The core demo endpoint. ?mode=buggy (default) does a shallow copy,
-// ?mode=fixed does a deep copy. Toggled live via the query param.
+// The core demo endpoint.
 app.post("/api/playlists/:id/duplicate", (req, res) => {
   try {
-    const mode = req.query.mode === "fixed" ? "fixed" : "buggy";
     const { ownerName } = req.body;
-    const duplicatedPlaylist = duplicatePlaylist(req.params.id, ownerName, mode);
+    const duplicatedPlaylist = duplicatePlaylistById(req.params.id, ownerName);
     res.status(201).json(duplicatedPlaylist);
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -88,8 +86,8 @@ app.delete("/api/playlists/:id/tracks/:trackId", (req, res) => {
 // corruption's blast radius is visible across a whole grid.
 app.post("/api/playlists/:id/generate-duplicates", (req, res) => {
   try {
-    const { count, mode } = req.body;
-    const newPlaylists = generateDuplicates(req.params.id, count, mode);
+    const { count } = req.body;
+    const newPlaylists = generateDuplicates(req.params.id, count);
     res.status(201).json(newPlaylists);
   } catch (error) {
     res.status(400).json({ error: error.message });

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function ScaleDemoPanel({ templatePlaylist, scalePlaylists, sharedTrackIds, onGenerate }) {
+export default function ScaleDemoPanel({ templatePlaylist, scalePlaylists, onGenerate }) {
   const [duplicateCount, setDuplicateCount] = useState(100);
 
   function handleGenerateClick() {
@@ -30,11 +30,9 @@ export default function ScaleDemoPanel({ templatePlaylist, scalePlaylists, share
         <div className="scale-demo-grid">
           {scalePlaylists.map((playlist) => {
             const firstTrack = playlist.tracks[0];
-            const isSharedTrack = firstTrack && sharedTrackIds.has(firstTrack.id);
-            const badgeClassName = isSharedTrack ? "scale-badge scale-badge-shared" : "scale-badge";
 
             return (
-              <div key={playlist.id} className={badgeClassName}>
+              <div key={playlist.id} className="scale-badge">
                 <div className="scale-badge-owner">{playlist.ownerName}</div>
                 <div className="scale-badge-track">{firstTrack ? firstTrack.title : "(no tracks)"}</div>
               </div>

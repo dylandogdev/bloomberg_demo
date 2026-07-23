@@ -27,33 +27,6 @@ body {
   margin: 0;
 }
 
-.mode-toggle {
-  display: flex;
-  gap: 8px;
-}
-
-.mode-button {
-  padding: 10px 18px;
-  border-radius: 6px;
-  border: 2px solid #ccc;
-  background: white;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mode-button-active-buggy {
-  border-color: #d64545;
-  background: #fdeaea;
-  color: #a11f1f;
-}
-
-.mode-button-active-fixed {
-  border-color: #2f9e44;
-  background: #e9fbee;
-  color: #1c6e2c;
-}
-
 .scale-demo-panel {
   background: white;
   border: 1px solid #ddd;
@@ -97,11 +70,6 @@ body {
   padding: 8px;
   font-size: 12px;
   background: #fafafa;
-}
-
-.scale-badge-shared {
-  border-color: #d64545;
-  background: #fdeaea;
 }
 
 .scale-badge-owner {
@@ -157,11 +125,6 @@ body {
   padding: 8px 6px;
   border-bottom: 1px solid #eee;
   font-size: 13px;
-}
-
-.track-item-shared {
-  background: #fdeaea;
-  border-left: 3px solid #d64545;
 }
 
 .track-title {

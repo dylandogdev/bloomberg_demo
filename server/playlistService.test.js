@@ -1,4 +1,4 @@
-import { duplicatePlaylistBuggy, duplicatePlaylistFixed, renameTrack } from "./playlistService.js";
+import { duplicatePlaylist, renameTrack } from "./playlistService.js";
 
 function makeTemplatePlaylist() {
   return {
@@ -12,59 +12,32 @@ function makeTemplatePlaylist() {
   };
 }
 
-test("duplicatePlaylistBuggy: mutating a track in the duplicate corrupts the original", () => {
+test("duplicatePlaylist: assigns a new id and the given owner name", () => {
   const originalPlaylist = makeTemplatePlaylist();
-  const duplicatedPlaylist = duplicatePlaylistBuggy(originalPlaylist, "Alice");
+  const duplicatedPlaylist = duplicatePlaylist(originalPlaylist, "Alice");
 
-  duplicatedPlaylist.tracks[0].title = "Renamed By Alice";
-
-  // This proves the two playlists are pointing at the same track object —
-  // that's the bug.
-  expect(originalPlaylist.tracks[0].title).toBe("Renamed By Alice");
+  expect(duplicatedPlaylist.id).not.toBe(originalPlaylist.id);
+  expect(duplicatedPlaylist.ownerName).toBe("Alice");
+  expect(duplicatedPlaylist.name).toBe(originalPlaylist.name);
 });
 
-test("duplicatePlaylistBuggy: the tracks array is new, but its elements are shared", () => {
+test("duplicatePlaylist: renaming a track in the duplicate must not change the original", () => {
   const originalPlaylist = makeTemplatePlaylist();
-  const duplicatedPlaylist = duplicatePlaylistBuggy(originalPlaylist, "Alice");
-
-  duplicatedPlaylist.tracks.splice(0, 1);
-
-  // This proves the ARRAY itself was copied — deleting from one doesn't
-  // change the other's length.
-  expect(originalPlaylist.tracks.length).toBe(2);
-  // But this proves a remaining track is still the exact same object —
-  // only the array was copied, not what's inside it.
-  expect(duplicatedPlaylist.tracks[0]).toBe(originalPlaylist.tracks[1]);
-});
-
-test("duplicatePlaylistFixed: mutating a track in the duplicate leaves the original untouched", () => {
-  const originalPlaylist = makeTemplatePlaylist();
-  const duplicatedPlaylist = duplicatePlaylistFixed(originalPlaylist, "Alice");
-
-  duplicatedPlaylist.tracks[0].title = "Renamed By Alice";
-
-  // This proves the duplicate's track is a different object — changing it
-  // has no effect on the original. That's the fix.
-  expect(originalPlaylist.tracks[0].title).toBe("Life in Technicolor");
-});
-
-test("renameTrack: renaming a track on a buggy duplicate corrupts the original", () => {
-  const originalPlaylist = makeTemplatePlaylist();
-  const duplicatedPlaylist = duplicatePlaylistBuggy(originalPlaylist, "Alice");
+  const duplicatedPlaylist = duplicatePlaylist(originalPlaylist, "Alice");
 
   renameTrack(duplicatedPlaylist, "trk_001", "Renamed By Alice");
 
-  // Same proof as the first test, but through the actual mutation the
-  // live demo uses on stage: editing a track's title.
-  expect(originalPlaylist.tracks[0].title).toBe("Renamed By Alice");
+  // If this fails, the duplicate's track and the original's track are the
+  // exact same object in memory — mutating one mutates both.
+  expect(originalPlaylist.tracks[0].title).toBe("Life in Technicolor");
 });
 
-test("duplicatePlaylistFixed: no track object is shared between original and duplicate", () => {
+test("duplicatePlaylist: no track object should be shared between original and duplicate", () => {
   const originalPlaylist = makeTemplatePlaylist();
-  const duplicatedPlaylist = duplicatePlaylistFixed(originalPlaylist, "Alice");
+  const duplicatedPlaylist = duplicatePlaylist(originalPlaylist, "Alice");
 
-  // This proves every track was rebuilt as a brand new object — full
-  // reference independence between the two playlists.
+  // Every track in the duplicate should be its own object, not a
+  // reference back into the original playlist's tracks.
   for (const duplicatedTrack of duplicatedPlaylist.tracks) {
     for (const originalTrack of originalPlaylist.tracks) {
       expect(duplicatedTrack).not.toBe(originalTrack);

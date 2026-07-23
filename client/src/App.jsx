@@ -1,30 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import ModeToggle from "./components/ModeToggle.jsx";
+import { useEffect, useState } from "react";
 import PlaylistBoard from "./components/PlaylistBoard.jsx";
 import ScaleDemoPanel from "./components/ScaleDemoPanel.jsx";
 
-function findSharedTrackIds(playlists) {
-  // Compare track ids across every loaded playlist. Any id that shows up
-  // more than once is a candidate for being a shared object reference.
-  const idCounts = new Map();
-  for (const playlist of playlists) {
-    for (const track of playlist.tracks) {
-      idCounts.set(track.id, (idCounts.get(track.id) || 0) + 1);
-    }
-  }
-
-  const sharedTrackIds = new Set();
-  for (const [trackId, count] of idCounts) {
-    if (count > 1) {
-      sharedTrackIds.add(trackId);
-    }
-  }
-  return sharedTrackIds;
-}
-
 export default function App() {
   const [playlists, setPlaylists] = useState([]);
-  const [mode, setMode] = useState("buggy");
   const [scalePlaylistIds, setScalePlaylistIds] = useState(new Set());
 
   async function fetchPlaylists() {
@@ -38,7 +17,7 @@ export default function App() {
   }, []);
 
   async function handleDuplicate(playlistId, ownerName) {
-    await fetch(`/api/playlists/${playlistId}/duplicate?mode=${mode}`, {
+    await fetch(`/api/playlists/${playlistId}/duplicate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ownerName })
@@ -75,7 +54,7 @@ export default function App() {
     const response = await fetch(`/api/playlists/${templatePlaylistId}/generate-duplicates`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ count, mode })
+      body: JSON.stringify({ count })
     });
     const newPlaylists = await response.json();
     setScalePlaylistIds(new Set(newPlaylists.map((playlist) => playlist.id)));
@@ -86,30 +65,20 @@ export default function App() {
   const scalePlaylists = playlists.filter((playlist) => scalePlaylistIds.has(playlist.id));
   const templatePlaylist = playlists.length > 0 ? playlists[0] : null;
 
-  // Only surface the "shared reference" visualization while in buggy mode —
-  // fixed-mode duplicates keep the same track ids too, but they no longer
-  // share object references, so highlighting them would send the wrong signal.
-  const sharedTrackIds = useMemo(() => {
-    return mode === "buggy" ? findSharedTrackIds(playlists) : new Set();
-  }, [playlists, mode]);
-
   return (
     <div className="app">
       <header className="app-header">
         <h1>Mixtape Copy Bug Demo</h1>
-        <ModeToggle mode={mode} onModeChange={setMode} />
       </header>
 
       <ScaleDemoPanel
         templatePlaylist={templatePlaylist}
         scalePlaylists={scalePlaylists}
-        sharedTrackIds={sharedTrackIds}
         onGenerate={handleGenerate}
       />
 
       <PlaylistBoard
         playlists={boardPlaylists}
-        sharedTrackIds={sharedTrackIds}
         onDuplicate={handleDuplicate}
         onDeleteTrack={handleDeleteTrack}
         onRenameTrack={handleRenameTrack}

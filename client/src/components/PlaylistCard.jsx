@@ -8,7 +8,7 @@ function formatDuration(durationSeconds) {
   return `${minutes}:${paddedSeconds}`;
 }
 
-export default function PlaylistCard({ playlist, sharedTrackIds, onDuplicate, onDeleteTrack, onRenameTrack }) {
+export default function PlaylistCard({ playlist, onDuplicate, onDeleteTrack, onRenameTrack }) {
   const [editingTrackId, setEditingTrackId] = useState(null);
   const [draftTitle, setDraftTitle] = useState("");
 
@@ -44,15 +44,13 @@ export default function PlaylistCard({ playlist, sharedTrackIds, onDuplicate, on
             {...droppableProvided.droppableProps}
           >
             {playlist.tracks.map((track, index) => {
-              const isSharedTrack = sharedTrackIds.has(track.id);
-              const trackClassName = isSharedTrack ? "track-item track-item-shared" : "track-item";
               const isEditingThisTrack = editingTrackId === track.id;
 
               return (
                 <Draggable key={track.id} draggableId={`${playlist.id}-${track.id}`} index={index}>
                   {(draggableProvided) => (
                     <li
-                      className={trackClassName}
+                      className="track-item"
                       ref={draggableProvided.innerRef}
                       {...draggableProvided.draggableProps}
                       {...draggableProvided.dragHandleProps}
