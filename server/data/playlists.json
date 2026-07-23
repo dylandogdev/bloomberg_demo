@@ -1,0 +1,14 @@
+[
+  {
+    "id": "pl_001",
+    "name": "Road Trip Mix",
+    "ownerName": "Template",
+    "tracks": [
+      { "id": "trk_001", "title": "Life in Technicolor", "artist": "Coldplay", "durationSeconds": 181 },
+      { "id": "trk_002", "title": "Electric Feel", "artist": "MGMT", "durationSeconds": 229 },
+      { "id": "trk_003", "title": "Sundown", "artist": "Yung Bae", "durationSeconds": 194 },
+      { "id": "trk_004", "title": "Kids", "artist": "MGMT", "durationSeconds": 224 },
+      { "id": "trk_005", "title": "Sunflower", "artist": "Rex Orange County", "durationSeconds": 216 }
+    ]
+  }
+]
