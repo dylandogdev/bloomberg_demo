@@ -39,7 +39,7 @@ app.post("/api/playlists", (req, res) => {
   }
 });
 
-// The core demo endpoint.
+// Bug #1 lives behind this route (see duplicatePlaylist in playlistService.js).
 app.post("/api/playlists/:id/duplicate", (req, res) => {
   try {
     const { ownerName } = req.body;
@@ -60,7 +60,7 @@ app.put("/api/playlists/:id/tracks", (req, res) => {
   }
 });
 
-// The on-stage corruption trigger: renaming a track mutates the shared
+// The corruption trigger for Bug #1: renaming a track mutates the shared
 // track object's own field in place, which is what actually propagates
 // across playlists that still hold the same object reference.
 app.put("/api/playlists/:id/tracks/:trackId/title", (req, res) => {
@@ -82,8 +82,8 @@ app.delete("/api/playlists/:id/tracks/:trackId", (req, res) => {
   }
 });
 
-// The scale endpoint — generates many duplicates at once so the
-// corruption's blast radius is visible across a whole grid.
+// The scale endpoint — generates many duplicates at once. Bug #2 lives in
+// generateDuplicateBatch (playlistService.js), called from here.
 app.post("/api/playlists/:id/generate-duplicates", (req, res) => {
   try {
     const { count } = req.body;

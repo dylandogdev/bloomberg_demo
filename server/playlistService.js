@@ -10,7 +10,11 @@ export function findPlaylistById(playlists, playlistId) {
   return playlists.find((playlist) => playlist.id === playlistId);
 }
 
-// BUG
+// BUG #1 — HINT: this only copies the *array*. Look closely at what ends
+// up inside each slot of that new array — is it really independent from
+// the original, or still pointing at the same thing? The two failing
+// tests in playlistService.test.js pin down exactly what "independent"
+// should mean here.
 export function duplicatePlaylist(originalPlaylist, ownerName) {
   return {
     id: generateId("pl"),
@@ -47,6 +51,29 @@ export function duplicatePlaylistById(originalPlaylistId, ownerName) {
   return duplicatedPlaylist;
 }
 
+// BUG #2 — HINT: `clonedTracks` is built once, above the loop, "so we're
+// not redoing the same work for every friend." Every duplicate pushed
+// below gets handed that same value. Is "built once and reused" the same
+// thing as "each duplicate gets its own"? Try comparing the `tracks`
+// property across a couple of the returned duplicates — and note that
+// this bug is independent of duplicatePlaylist above; even a correct
+// duplicatePlaylist wouldn't save you here, since this function doesn't
+// call it.
+export function generateDuplicateBatch(originalPlaylist, count) {
+  const clonedTracks = originalPlaylist.tracks.map((track) => ({ ...track }));
+
+  const newPlaylists = [];
+  for (let i = 1; i <= count; i++) {
+    newPlaylists.push({
+      id: generateId("pl"),
+      name: originalPlaylist.name,
+      ownerName: `Friend ${i}`,
+      tracks: clonedTracks
+    });
+  }
+  return newPlaylists;
+}
+
 export function generateDuplicates(originalPlaylistId, count) {
   const playlists = readPlaylists();
   const originalPlaylist = findPlaylistById(playlists, originalPlaylistId);
@@ -54,11 +81,7 @@ export function generateDuplicates(originalPlaylistId, count) {
     throw new Error(`Playlist not found: ${originalPlaylistId}`);
   }
 
-  const newPlaylists = [];
-  for (let i = 1; i <= count; i++) {
-    const ownerName = `Friend ${i}`;
-    newPlaylists.push(duplicatePlaylist(originalPlaylist, ownerName));
-  }
+  const newPlaylists = generateDuplicateBatch(originalPlaylist, count);
 
   const updatedPlaylists = [...playlists, ...newPlaylists];
   writePlaylists(updatedPlaylists);
@@ -67,8 +90,8 @@ export function generateDuplicates(originalPlaylistId, count) {
 
 // Mutates the track object's own field in place. If the duplicate still
 // shares this exact object with another playlist, that playlist's
-// matching track changes too — this is the on-stage trigger for the
-// corruption the Jest tests above already prove.
+// matching track changes too — this is how Bug #1's corruption actually
+// becomes visible (the two failing tests above already prove it exists).
 export function renameTrack(playlist, trackId, newTitle) {
   const track = playlist.tracks.find((candidateTrack) => candidateTrack.id === trackId);
   if (!track) {
