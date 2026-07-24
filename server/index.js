@@ -7,6 +7,9 @@ import {
   setPlaylistTracks,
   deleteTrackFromPlaylist,
   renameTrackInPlaylist,
+  renameTrackArtistInPlaylist,
+  renamePlaylist,
+  addTrackToPlaylist,
   findPlaylistById
 } from "./playlistService.js";
 
@@ -68,6 +71,36 @@ app.put("/api/playlists/:id/tracks/:trackId/title", (req, res) => {
     const { title } = req.body;
     const updatedPlaylist = renameTrackInPlaylist(req.params.id, req.params.trackId, title);
     res.json(updatedPlaylist);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.put("/api/playlists/:id/tracks/:trackId/artist", (req, res) => {
+  try {
+    const { artist } = req.body;
+    const updatedPlaylist = renameTrackArtistInPlaylist(req.params.id, req.params.trackId, artist);
+    res.json(updatedPlaylist);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.put("/api/playlists/:id/name", (req, res) => {
+  try {
+    const { name } = req.body;
+    const updatedPlaylist = renamePlaylist(req.params.id, name);
+    res.json(updatedPlaylist);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.post("/api/playlists/:id/tracks", (req, res) => {
+  try {
+    const { title, artist, durationSeconds } = req.body;
+    const updatedPlaylist = addTrackToPlaylist(req.params.id, title, artist, durationSeconds);
+    res.status(201).json(updatedPlaylist);
   } catch (error) {
     res.status(400).json({ error: error.message });
   }

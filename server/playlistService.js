@@ -89,6 +89,52 @@ export function renameTrackInPlaylist(playlistId, trackId, newTitle) {
   return playlist;
 }
 
+// Mirrors renameTrack, but for the artist field. Kept as its own function
+// (rather than folding into renameTrack) so the on-stage title-rename
+// trigger stays exactly as-is.
+export function renameTrackArtist(playlist, trackId, newArtist) {
+  const track = playlist.tracks.find((candidateTrack) => candidateTrack.id === trackId);
+  if (!track) {
+    throw new Error(`Track not found: ${trackId}`);
+  }
+  track.artist = newArtist;
+  return playlist;
+}
+
+export function renameTrackArtistInPlaylist(playlistId, trackId, newArtist) {
+  const playlists = readPlaylists();
+  const playlist = findPlaylistById(playlists, playlistId);
+  if (!playlist) {
+    throw new Error(`Playlist not found: ${playlistId}`);
+  }
+  renameTrackArtist(playlist, trackId, newArtist);
+  writePlaylists(playlists);
+  return playlist;
+}
+
+export function renamePlaylist(playlistId, newName) {
+  const playlists = readPlaylists();
+  const playlist = findPlaylistById(playlists, playlistId);
+  if (!playlist) {
+    throw new Error(`Playlist not found: ${playlistId}`);
+  }
+  playlist.name = newName;
+  writePlaylists(playlists);
+  return playlist;
+}
+
+export function addTrackToPlaylist(playlistId, title, artist, durationSeconds) {
+  const playlists = readPlaylists();
+  const playlist = findPlaylistById(playlists, playlistId);
+  if (!playlist) {
+    throw new Error(`Playlist not found: ${playlistId}`);
+  }
+  const newTrack = { id: generateId("trk"), title, artist, durationSeconds };
+  playlist.tracks.push(newTrack);
+  writePlaylists(playlists);
+  return playlist;
+}
+
 export function setPlaylistTracks(playlistId, reorderedTracks) {
   const playlists = readPlaylists();
   const playlist = findPlaylistById(playlists, playlistId);

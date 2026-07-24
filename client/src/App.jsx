@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import PlaylistBoard from "./components/PlaylistBoard.jsx";
-import ScaleDemoPanel from "./components/ScaleDemoPanel.jsx";
 
 export default function App() {
   const [playlists, setPlaylists] = useState([]);
-  const [scalePlaylistIds, setScalePlaylistIds] = useState(new Set());
 
   async function fetchPlaylists() {
     const response = await fetch("/api/playlists");
@@ -50,20 +48,32 @@ export default function App() {
     await fetchPlaylists();
   }
 
-  async function handleGenerate(templatePlaylistId, count) {
-    const response = await fetch(`/api/playlists/${templatePlaylistId}/generate-duplicates`, {
-      method: "POST",
+  async function handleRenameArtist(playlistId, trackId, newArtist) {
+    await fetch(`/api/playlists/${playlistId}/tracks/${trackId}/artist`, {
+      method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ count })
+      body: JSON.stringify({ artist: newArtist })
     });
-    const newPlaylists = await response.json();
-    setScalePlaylistIds(new Set(newPlaylists.map((playlist) => playlist.id)));
     await fetchPlaylists();
   }
 
-  const boardPlaylists = playlists.filter((playlist) => !scalePlaylistIds.has(playlist.id));
-  const scalePlaylists = playlists.filter((playlist) => scalePlaylistIds.has(playlist.id));
-  const templatePlaylist = playlists.length > 0 ? playlists[0] : null;
+  async function handleRenamePlaylist(playlistId, newName) {
+    await fetch(`/api/playlists/${playlistId}/name`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newName })
+    });
+    await fetchPlaylists();
+  }
+
+  async function handleAddTrack(playlistId, title, artist, durationSeconds) {
+    await fetch(`/api/playlists/${playlistId}/tracks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, artist, durationSeconds })
+    });
+    await fetchPlaylists();
+  }
 
   return (
     <div className="app">
@@ -71,17 +81,14 @@ export default function App() {
         <h1>Mixtape Copy Bug Demo</h1>
       </header>
 
-      <ScaleDemoPanel
-        templatePlaylist={templatePlaylist}
-        scalePlaylists={scalePlaylists}
-        onGenerate={handleGenerate}
-      />
-
       <PlaylistBoard
-        playlists={boardPlaylists}
+        playlists={playlists}
         onDuplicate={handleDuplicate}
         onDeleteTrack={handleDeleteTrack}
         onRenameTrack={handleRenameTrack}
+        onRenameArtist={handleRenameArtist}
+        onRenamePlaylist={handleRenamePlaylist}
+        onAddTrack={handleAddTrack}
         onReorder={handleReorder}
       />
     </div>
