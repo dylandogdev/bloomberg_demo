@@ -4,11 +4,12 @@
     "name": "Road Trip Mix",
     "ownerName": "Template",
     "tracks": [
-      { "id": "trk_001", "title": "Life in Technicolor", "artist": "Coldplay", "durationSeconds": 181 },
-      { "id": "trk_002", "title": "Electric Feel", "artist": "MGMT", "durationSeconds": 229 },
-      { "id": "trk_003", "title": "Sundown", "artist": "Yung Bae", "durationSeconds": 194 },
-      { "id": "trk_004", "title": "Kids", "artist": "MGMT", "durationSeconds": 224 },
-      { "id": "trk_005", "title": "Sunflower", "artist": "Rex Orange County", "durationSeconds": 216 }
+      { "id": "trk_001", "title": "Friday I'm in Love", "artist": "The Cure", "durationSeconds": 215 },
+      { "id": "trk_002", "title": "Happy House", "artist": "Siouxsie and the Banshees", "durationSeconds": 239 },
+      { "id": "trk_003", "title": "All Your Yeahs", "artist": "Beach House", "durationSeconds": 213 },
+      { "id": "trk_004", "title": "Cherry-Coloured Funk", "artist": "Cocteau Twins", "durationSeconds": 248 },
+      { "id": "trk_005", "title": "Jubilee Street", "artist": "Nick Cave and the Bad Seeds", "durationSeconds": 396 },
+      { "id": "trk_006", "title": "sad day", "artist": "FKA Twigs", "durationSeconds": 252 }
     ]
   }
 ]
